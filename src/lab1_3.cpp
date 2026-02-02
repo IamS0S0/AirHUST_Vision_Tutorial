@@ -7,17 +7,10 @@
 using namespace cv;
 using namespace std;
 
-//鼠标回调函数
-void onMouse(int event,int x,int y,int flags,void* param){
-    if(event==EVENT_LBUTTONDOWN){
-        cout<<"mouse x:"<<x<<endl<<"y:"<<y<<endl;
-    }
-}
+
 
 int main(){
 
-    namedWindow("ClickToGetCoord", WINDOW_AUTOSIZE);
-     setMouseCallback("ClickToGetCoord", onMouse);
 
     string file="../data/processed_lena.jpg";
   
@@ -28,20 +21,57 @@ int main(){
     }
 
      string store="../data/right.jpg";
-     cout<<"count blue and green!"<<endl;
-    cv::imshow("ClickToGetCoord",img);
-    cv::waitKey(0);
+
+
+     Mat img_channels[3];
+     split(img,img_channels);
+     int gx1=0,gy1=0,gx2=0,gy2=0;
+     for(int y=0;y<img.rows;y++){
+        if(img_channels[1].at<uchar>(y+1, 110)-img_channels[1].at<uchar>(y, 110)>50 ){
+            gy1=y+1;
+        }
+        else if(img_channels[1].at<uchar>(y,110)-img_channels[1].at<uchar>(y+1,110)>50){
+            gy2=y;break;
+        }
+     }
+      for(int x=0;x<img.cols;x++){
+        if(img_channels[1].at<uchar>(100,x+1)-img_channels[1].at<uchar>(100,x)>50){
+            gx1=x+1;
+        }
+        else if(img_channels[1].at<uchar>(100,x)-img_channels[1].at<uchar>(100,x+1)>50){
+            gx2=x;break;
+        }
+     }
+
+
+     int bx1=0,by1=0,bx2=0,by2=0;
+     for(int y=0;y<img.rows;y++){
+        if(img_channels[0].at<uchar>(y,60)<img_channels[2].at<uchar>(y,60)&&
+        img_channels[0].at<uchar>(y+1,60)>img_channels[2].at<uchar>(y+1,60)){
+            by1=y+1;
+        }
+        else if(img_channels[0].at<uchar>(y,60)>img_channels[2].at<uchar>(y,60)&&
+        img_channels[0].at<uchar>(y+1,60)<img_channels[2].at<uchar>(y+1,60)){
+            by2=y;break;
+        }
+     }
+     if(by2==0)by2=img.rows;
+      for(int x=0;x<img.cols;x++){
+        if(img_channels[0].at<uchar>(310,x)<img_channels[2].at<uchar>(310,x)&&
+    img_channels[0].at<uchar>(310,x+1)<img_channels[2].at<uchar>(310,x+1)){
+            bx1=x+1;
+        }
+        else if(img_channels[0].at<uchar>(310,x)>img_channels[2].at<uchar>(310,x)&&
+    img_channels[0].at<uchar>(310,x+1)<img_channels[2].at<uchar>(310,x+1)){
+            bx2=x;break;
+        }
+     }
 
     //处理Rect
-    int Re_x,Re_y,Re_w,Re_h;
 
-cout<<"green to red!"<<endl;
-cout<<"calculate Rect"<<endl;
-cout<<"Rect_x:"<<endl;cin>>Re_x;
-cout<<"Rect_y:"<<endl;cin>>Re_y;
-cout<<"Rect_width:"<<endl;cin>>Re_w;
-cout<<"Rect_height:"<<endl;cin>>Re_h;
-Rect rect(Re_x,Re_y,Re_w,Re_h);
+
+
+Rect rect(gx1,gy1,gx2-gx1,gy2-gy1);
 Mat ROI=img(rect);
 Mat channels[3];
 
@@ -49,13 +79,8 @@ split(ROI,channels);
 Mat new_channels[3]={channels[2],channels[0],channels[1]};//BGR
 merge(new_channels,3,ROI);
 
-cout<<"blue to red!"<<endl;
-cout<<"calculate Rect"<<endl;
-cout<<"Rect_x:"<<endl;cin>>Re_x;
-cout<<"Rect_y:"<<endl;cin>>Re_y;
-cout<<"Rect_width:"<<endl;cin>>Re_w;
-cout<<"Rect_height:"<<endl;cin>>Re_h;
-Rect rect2(Re_x,Re_y,Re_w,Re_h);
+
+Rect rect2(bx1,by1,bx2-bx1,by2-by1);
 Mat ROI2=img(rect2);
 Mat channels2[3];
 
